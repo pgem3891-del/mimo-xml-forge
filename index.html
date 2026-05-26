@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XML Forge - Professional XML Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #ff6b35 0%, #f7931e 100%);
+            padding: 20px 30px;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            height: calc(100vh - 120px);
+        }
+
+        .editor-panel {
+            background: rgba(26, 26, 46, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ff6b35;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            gap: 15px;
+        }
+
+        .code-editor {
+            flex: 1;
+            background: #0d1117;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #e6edf3;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            resize: none;
+            overflow: auto;
+            white-space: pre;
+            tab-size: 2;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .line-numbers {
+            background: rgba(13, 17, 23, 0.5);
+            padding: 15px 10px;
+            border-radius: 10px;
+            color: #6e7681;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: right;
+            user-select: none;
+            min-width: 50px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(26, 26, 46, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ff6b35;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .tree-view {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow: auto;
+        }
+
+        .tree-node {
+            padding: 3px 0;
+            cursor: pointer;
+        }
+
+        .tree-node:hover {
+            background: rgba(255, 107, 53, 0.1);
+            border-radius: 4px;
+        }
+
+        .tree-node-tag {
+            color: #ff6b35;
+        }
+
+        .tree-node-attr {
+            color: #79c0ff;
+        }
+
+        .tree-node-value {
+            color: #a5d6ff;
+        }
+
+        .validation-result {
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .validation-success {
+            background: rgba(46, 160, 67, 0.1);
+            border: 1px solid rgba(46, 160, 67, 0.3);
+            color: #3fb950;
+        }
+
+        .validation-error {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.3);
+            color: #f85149;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: rgba(255, 107, 53, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow: auto;
+        }
+
+        .history-item {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .history-time {
+            color: #6e7681;
+            font-size: 11px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 53, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 107, 53, 0.7);
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .editor-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔶 XML Forge</h1>
+        <p>Professional XML Editor with Syntax Highlighting, Validation & Tree View</p>
+    </div>
+
+    <div class="container">
+        <div class="editor-panel">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="formatXML()">✨ Format</button>
+                <button class="btn btn-primary" onclick="minifyXML()">📦 Minify</button>
+                <button class="btn btn-secondary" onclick="validateXML()">✓ Validate</button>
+                <button class="btn btn-secondary" onclick="copyToClipboard()">📋 Copy</button>
+                <button class="btn btn-secondary" onclick="clearEditor()">🗑️ Clear</button>
+                <button class="btn btn-secondary" onclick="loadSample()">📄 Sample</button>
+            </div>
+            <div class="editor-container">
+                <div class="line-numbers" id="lineNumbers">1</div>
+                <textarea class="code-editor" id="xmlEditor" spellcheck="false" placeholder="Enter your XML here..."></textarea>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="panel">
+                <div class="panel-title">📊 Statistics</div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="elementCount">0</div>
+                        <div class="stat-label">Elements</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="attributeCount">0</div>
+                        <div class="stat-label">Attributes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="depthLevel">0</div>
+                        <div class="stat-label">Max Depth</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="charCount">0</div>
+                        <div class="stat-label">Characters</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">🌳 Tree View</div>
+                <div class="tree-view" id="treeView">
+                    <span style="color: #6e7681;">Enter XML to see structure</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">✓ Validation</div>
+                <div id="validationResult" class="validation-result validation-success">
+                    Ready to validate XML
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">📜 History</div>
+                <div class="history-list" id="historyList">
+                    <div class="history-item">
+                        No history yet
+                        <div class="history-time">Start editing to see history</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('xmlEditor');
+        const lineNumbers = document.getElementById('lineNumbers');
+        let history = [];
+
+        // Update line numbers
+        function updateLineNumbers() {
+            const lines = editor.value.split('\n').length;
+            lineNumbers.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('<br>');
+        }
+
+        // Format XML
+        function formatXML() {
+            try {
+                const xml = editor.value.trim();
+                if (!xml) return;
+                
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(xml, 'text/xml');
+                
+                if (doc.querySelector('parsererror')) {
+                    showValidationError('Invalid XML: ' + doc.querySelector('parsererror').textContent);
+                    return;
+                }
+                
+                const formatted = formatNode(doc.documentElement, 0);
+                editor.value = '<?xml version="1.0" encoding="UTF-8"?>\n' + formatted;
+                updateLineNumbers();
+                updateStats();
+                updateTreeView();
+                showValidationSuccess('XML formatted successfully!');
+                addToHistory('Format XML');
+            } catch (e) {
+                showValidationError('Error formatting XML: ' + e.message);
+            }
+        }
+
+        function formatNode(node, indent) {
+            const indentStr = '  '.repeat(indent);
+            let result = '';
+            
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                const tagName = node.nodeName;
+                const attrs = Array.from(node.attributes).map(a => `${a.name}="${a.value}"`).join(' ');
+                
+                if (node.childNodes.length === 0) {
+                    result += `${indentStr}<${tagName}${attrs ? ' ' + attrs : ''}/>`;
+                } else if (node.childNodes.length === 1 && node.childNodes[0].nodeType === Node.TEXT_NODE) {
+                    result += `${indentStr}<${tagName}${attrs ? ' ' + attrs : ''}>${node.textContent}</${tagName}>`;
+                } else {
+                    result += `${indentStr}<${tagName}${attrs ? ' ' + attrs : ''}>`;
+                    for (const child of node.childNodes) {
+                        if (child.nodeType === Node.ELEMENT_NODE) {
+                            result += '\n' + formatNode(child, indent + 1);
+                        } else if (child.nodeType === Node.TEXT_NODE && child.textContent.trim()) {
+                            result += '\n' + '  '.repeat(indent + 1) + child.textContent.trim();
+                        }
+                    }
+                    result += `\n${indentStr}</${tagName}>`;
+                }
+            }
+            
+            return result;
+        }
+
+        // Minify XML
+        function minifyXML() {
+            try {
+                const xml = editor.value.trim();
+                if (!xml) return;
+                
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(xml, 'text/xml');
+                
+                if (doc.querySelector('parsererror')) {
+                    showValidationError('Invalid XML: ' + doc.querySelector('parsererror').textContent);
+                    return;
+                }
+                
+                const minified = doc.documentElement.outerHTML
+                    .replace(/>\s+</g, '><')
+                    .replace(/\s+/g, ' ');
+                
+                editor.value = minified;
+                updateLineNumbers();
+                updateStats();
+                updateTreeView();
+                showValidationSuccess('XML minified successfully!');
+                addToHistory('Minify XML');
+            } catch (e) {
+                showValidationError('Error minifying XML: ' + e.message);
+            }
+        }
+
+        // Validate XML
+        function validateXML() {
+            const xml = editor.value.trim();
+            if (!xml) {
+                showValidationError('No XML to validate');
+                return;
+            }
+            
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(xml, 'text/xml');
+                
+                if (doc.querySelector('parsererror')) {
+                    showValidationError('Invalid XML: ' + doc.querySelector('parsererror').textContent);
+                } else {
+                    showValidationSuccess('Valid XML document!');
+                }
+                addToHistory('Validate XML');
+            } catch (e) {
+                showValidationError('Validation error: ' + e.message);
+            }
+        }
+
+        function showValidationError(message) {
+            const result = document.getElementById('validationResult');
+            result.className = 'validation-result validation-error';
+            result.innerHTML = '❌ ' + message;
+        }
+
+        function showValidationSuccess(message) {
+            const result = document.getElementById('validationResult');
+            result.className = 'validation-result validation-success';
+            result.innerHTML = '✓ ' + message;
+        }
+
+        // Update statistics
+        function updateStats() {
+            const xml = editor.value;
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xml, 'text/xml');
+            
+            if (!doc.querySelector('parsererror')) {
+                const elements = doc.getElementsByTagName('*');
+                let attrCount = 0;
+                let maxDepth = 0;
+                
+                for (const el of elements) {
+                    attrCount += el.attributes.length;
+                    const depth = getElementDepth(el);
+                    if (depth > maxDepth) maxDepth = depth;
+                }
+                
+                document.getElementById('elementCount').textContent = elements.length;
+                document.getElementById('attributeCount').textContent = attrCount;
+                document.getElementById('depthLevel').textContent = maxDepth;
+                document.getElementById('charCount').textContent = xml.length;
+            }
+        }
+
+        function getElementDepth(element) {
+            let depth = 0;
+            let parent = element.parentNode;
+            while (parent && parent.nodeType === Node.ELEMENT_NODE) {
+                depth++;
+                parent = parent.parentNode;
+            }
+            return depth;
+        }
+
+        // Update tree view
+        function updateTreeView() {
+            const xml = editor.value.trim();
+            if (!xml) {
+                document.getElementById('treeView').innerHTML = '<span style="color: #6e7681;">Enter XML to see structure</span>';
+                return;
+            }
+            
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(xml, 'text/xml');
+                
+                if (doc.querySelector('parsererror')) {
+                    document.getElementById('treeView').innerHTML = '<span style="color: #f85149;">Invalid XML</span>';
+                    return;
+                }
+                
+                const treeHtml = buildTreeHtml(doc.documentElement, 0);
+                document.getElementById('treeView').innerHTML = treeHtml;
+            } catch (e) {
+                document.getElementById('treeView').innerHTML = '<span style="color: #f85149;">Error building tree</span>';
+            }
+        }
+
+        function buildTreeHtml(node, level) {
+            if (node.nodeType !== Node.ELEMENT_NODE) return '';
+            
+            const indent = '  '.repeat(level);
+            let html = `<div class="tree-node" style="padding-left: ${level * 15}px;">`;
+            
+            const tagName = node.nodeName;
+            html += `<span class="tree-node-tag">&lt;${tagName}</span>`;
+            
+            // Add attributes
+            for (const attr of node.attributes) {
+                html += ` <span class="tree-node-attr">${attr.name}</span>=<span class="tree-node-value">"${attr.value}"</span>`;
+            }
+            
+            html += `<span class="tree-node-tag">&gt;</span>`;
+            
+            // Add text content if any
+            for (const child of node.childNodes) {
+                if (child.nodeType === Node.TEXT_NODE && child.textContent.trim()) {
+                    html += ` <span class="tree-node-value">${child.textContent.trim().substring(0, 50)}${child.textContent.length > 50 ? '...' : ''}</span>`;
+                }
+            }
+            
+            html += '</div>';
+            
+            // Add children
+            for (const child of node.childNodes) {
+                if (child.nodeType === Node.ELEMENT_NODE) {
+                    html += buildTreeHtml(child, level + 1);
+                }
+            }
+            
+            return html;
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            navigator.clipboard.writeText(editor.value).then(() => {
+                showValidationSuccess('Copied to clipboard!');
+                addToHistory('Copy to clipboard');
+            }).catch(err => {
+                showValidationError('Failed to copy: ' + err);
+            });
+        }
+
+        // Clear editor
+        function clearEditor() {
+            editor.value = '';
+            updateLineNumbers();
+            updateStats();
+            updateTreeView();
+            document.getElementById('validationResult').innerHTML = 'Ready to validate XML';
+            document.getElementById('validationResult').className = 'validation-result validation-success';
+        }
+
+        // Load sample XML
+        function loadSample() {
+            const sample = `<?xml version="1.0" encoding="UTF-8"?>
+<library>
+    <book id="1" category="fiction">
+        <title>The Great Gatsby</title>
+        <author>F. Scott Fitzgerald</author>
+        <year>1925</year>
+        <price>10.99</price>
+    </book>
+    <book id="2" category="non-fiction">
+        <title>A Brief History of Time</title>
+        <author>Stephen Hawking</author>
+        <year>1988</year>
+        <price>15.99</price>
+    </book>
+    <book id="3" category="fiction">
+        <title>1984</title>
+        <author>George Orwell</author>
+        <year>1949</year>
+        <price>12.99</price>
+    </book>
+</library>`;
+            
+            editor.value = sample;
+            updateLineNumbers();
+            updateStats();
+            updateTreeView();
+            showValidationSuccess('Sample XML loaded!');
+            addToHistory('Load sample XML');
+        }
+
+        // Add to history
+        function addToHistory(action) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString();
+            
+            history.unshift({ action, time: timeStr });
+            if (history.length > 5) history.pop();
+            
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item">
+                    ${item.action}
+                    <div class="history-time">${item.time}</div>
+                </div>
+            `).join('');
+        }
+
+        // Event listeners
+        editor.addEventListener('input', () => {
+            updateLineNumbers();
+            updateStats();
+        });
+
+        editor.addEventListener('scroll', () => {
+            lineNumbers.scrollTop = editor.scrollTop;
+        });
+
+        editor.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = editor.selectionStart;
+                const end = editor.selectionEnd;
+                editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+                editor.selectionStart = editor.selectionEnd = start + 2;
+                updateLineNumbers();
+            }
+        });
+
+        // Initialize
+        updateLineNumbers();
+    </script>
+</body>
+</html>
